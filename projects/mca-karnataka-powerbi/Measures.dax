@@ -1,0 +1,47 @@
+-- Create these measures on the "MCA Companies" table.
+
+Companies =
+COUNTROWS ( 'MCA Companies' )
+
+Active Companies =
+CALCULATE (
+    [Companies],
+    'MCA Companies'[Company Status] = "Active"
+)
+
+Active Share =
+DIVIDE ( [Active Companies], [Companies] )
+
+Paid-up Capital (INR Cr) =
+DIVIDE ( SUM ( 'MCA Companies'[Paid-up Capital] ), 10000000 )
+
+Authorized Capital (INR Cr) =
+DIVIDE ( SUM ( 'MCA Companies'[Authorized Capital] ), 10000000 )
+
+Capital Utilization =
+DIVIDE (
+    SUM ( 'MCA Companies'[Paid-up Capital] ),
+    SUM ( 'MCA Companies'[Authorized Capital] )
+)
+
+Average Paid-up Capital (INR) =
+DIVIDE (
+    SUM ( 'MCA Companies'[Paid-up Capital] ),
+    COUNT ( 'MCA Companies'[Paid-up Capital] )
+)
+
+-- Create this as a calculated table. Mark Calendar[Date] as the date table
+-- and create a one-to-many relationship to MCA Companies[Registration Date].
+Calendar =
+VAR FirstRegistration =
+    MINX ( ALL ( 'MCA Companies' ), 'MCA Companies'[Registration Date] )
+VAR LastRegistration =
+    MAXX ( ALL ( 'MCA Companies' ), 'MCA Companies'[Registration Date] )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( FirstRegistration, LastRegistration ),
+        "Year", YEAR ( [Date] ),
+        "Month", FORMAT ( [Date], "MMM" ),
+        "Month Number", MONTH ( [Date] ),
+        "Year-Month", FORMAT ( [Date], "yyyy-MM" )
+    )
